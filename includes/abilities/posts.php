@@ -18,7 +18,7 @@ function wp_mcp_helper_execute_get_posts( array $input ): array {
         $per_page = $max_limit;
     }
     
-    $status = isset( $input['status'] ) ? sanitize_text_field( wp_unslash( $input['status'] ) ) : 'publish';
+    $status = isset( $input['status'] ) ? sanitize_text_field( $input['status'] ) : 'publish';
     if ( 'all' === $status ) {
         $status = array( 'publish', 'draft', 'pending', 'future' );
     }
@@ -49,20 +49,20 @@ function wp_mcp_helper_execute_get_posts( array $input ): array {
 }
 
 function wp_mcp_helper_execute_create_post( array $input ): array|WP_Error {
-    $status = isset( $input['status'] ) ? sanitize_text_field( wp_unslash( $input['status'] ) ) : 'draft';
+    $status = isset( $input['status'] ) ? sanitize_text_field( $input['status'] ) : 'draft';
     if ( 'publish' === $status && ! current_user_can( 'publish_posts' ) ) {
         return new WP_Error( 'cannot_publish', __( 'You do not have permission to publish posts.', 'wp-mcp-helper' ) );
     }
 
     $args = array(
-        'post_title'   => sanitize_text_field( wp_unslash( $input['title'] ) ),
-        'post_content' => wp_kses_post( wp_unslash( $input['content'] ) ),
+        'post_title'   => sanitize_text_field( $input['title'] ),
+        'post_content' => wp_kses_post( $input['content'] ),
         'post_status'  => $status,
         'post_type'    => 'post',
     );
 
     if ( ! empty( $input['excerpt'] ) ) {
-        $args['post_excerpt'] = sanitize_text_field( wp_unslash( $input['excerpt'] ) );
+        $args['post_excerpt'] = sanitize_text_field( $input['excerpt'] );
     }
     if ( ! empty( $input['slug'] ) ) {
         $args['post_name'] = sanitize_title( $input['slug'] );
@@ -71,7 +71,7 @@ function wp_mcp_helper_execute_create_post( array $input ): array|WP_Error {
         $args['post_category'] = array_map( 'intval', $input['categories'] );
     }
 
-    $id = wp_insert_post( $args, true );
+    $id = wp_insert_post( wp_slash( $args ), true );
     if ( is_wp_error( $id ) ) {
         return $id;
     }
@@ -96,13 +96,13 @@ function wp_mcp_helper_execute_update_post( array $input ): array|WP_Error {
 
     $args = array( 'ID' => $id );
     if ( isset( $input['title'] ) ) {
-        $args['post_title'] = sanitize_text_field( wp_unslash( $input['title'] ) );
+        $args['post_title'] = sanitize_text_field( $input['title'] );
     }
     if ( isset( $input['content'] ) ) {
-        $args['post_content'] = wp_kses_post( wp_unslash( $input['content'] ) );
+        $args['post_content'] = wp_kses_post( $input['content'] );
     }
     if ( isset( $input['status'] ) ) {
-        $status = sanitize_text_field( wp_unslash( $input['status'] ) );
+        $status = sanitize_text_field( $input['status'] );
         if ( 'publish' === $status && ! current_user_can( 'publish_posts' ) ) {
             return new WP_Error( 'cannot_publish', __( 'You do not have permission to publish posts.', 'wp-mcp-helper' ) );
         }
@@ -112,7 +112,7 @@ function wp_mcp_helper_execute_update_post( array $input ): array|WP_Error {
         $args['post_category'] = array_map( 'intval', $input['categories'] );
     }
 
-    $updated_id = wp_update_post( $args, true );
+    $updated_id = wp_update_post( wp_slash( $args ), true );
     if ( is_wp_error( $updated_id ) ) {
         return $updated_id;
     }
