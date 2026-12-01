@@ -274,11 +274,11 @@ function wp_mcp_helper_update_post_seo_data( array $input ): array|WP_Error {
     }
 
     if ( isset( $input['meta_title'] ) ) {
-        update_post_meta( $post_id, '_genesis_title', sanitize_text_field( $input['meta_title'] ) );
+        update_post_meta( $post_id, '_genesis_title', wp_slash( sanitize_text_field( $input['meta_title'] ) ) );
     }
 
     if ( isset( $input['meta_description'] ) ) {
-        update_post_meta( $post_id, '_genesis_description', sanitize_text_field( $input['meta_description'] ) );
+        update_post_meta( $post_id, '_genesis_description', wp_slash( sanitize_text_field( $input['meta_description'] ) ) );
     }
 
     if ( isset( $input['canonical_url'] ) ) {
